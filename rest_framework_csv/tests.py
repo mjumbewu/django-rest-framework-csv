@@ -218,6 +218,17 @@ class TestCSVParser(TestCase):
         self.assertEqual(data, [{'v1': 'a', 'v2': '1', 'v3': '2.3'},
                                 {'v1': 'b', 'v2': '4', 'v3': '5.6'}])
 
+    def test_parse_line_breaks_inside_quoted_fields(self):
+        parser = CSVParser()
+        for newline in ('\n', '\r\n', '\r'):
+            with self.subTest(newline=newline):
+                csv_file = 'id,text\r\n1,"first{}second"\r\n2,last'.format(newline)
+                data = parser.parse(BytesIO(csv_file.encode('utf-8')))
+                self.assertEqual(data, [
+                    {'id': '1', 'text': 'first' + newline + 'second'},
+                    {'id': '2', 'text': 'last'},
+                ])
+
     def test_semi_colon_delimiter(self):
         parser = CSVParser()
         csv_file = b'v1;v2;v3\r\na;1;2.3\r\nb;4;5.6\r\n'
