@@ -15,7 +15,8 @@ def universal_newlines(stream):
     # newlines. For that case, lets call splitlines on the row. If
     # it doesn't have any newlines, it will return a list of just
     # the row itself.
-    for line in stream.splitlines():
+    # csv.reader needs the original line endings inside quoted fields.
+    for line in stream.splitlines(keepends=True):
         yield line
 
 class CSVParser(BaseParser):
