@@ -255,6 +255,15 @@ class TestCSVParser(TestCase):
         data = parser.parse(BytesIO(csv_file))
         self.assertEqual(data, [{'col1': 'hello—goodbye', 'col2': 'here—there'}])
 
+    def test_parse_streaming_renderer_with_utf8_bom(self):
+        rows = [{'last, first': 'Miller, Kathryn', 'note': '\ufeffkeep'}]
+        csv_file = b''.join(CSVStreamingRenderer().render(rows, renderer_context={'bom': True}))
+
+        data = CSVParser().parse(BytesIO(csv_file))
+
+        self.assertEqual(data.header, ['last, first', 'note'])
+        self.assertEqual(data, rows)
+
     def test_shift_jis_parsing(self):
         parser = CSVParser()
         csv_file = 'col1,col2\r\nシフトジス,シフトジス2'.encode('shift-jis')
