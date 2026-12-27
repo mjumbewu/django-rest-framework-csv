@@ -33,6 +33,9 @@ class CSVParser(BaseParser):
         encoding = parser_context.get('encoding', settings.DEFAULT_CHARSET)
 
         try:
+            # A leading BOM would prevent csv.reader from recognizing a quoted first header.
+            if codecs.lookup(encoding).name == 'utf-8':
+                encoding = 'utf-8-sig'
             strdata = stream.read().decode(encoding)
             lines = universal_newlines(strdata)
             rows = csv.reader(lines, dialect=csv.excel, delimiter=delimiter)
